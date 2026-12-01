@@ -39,7 +39,7 @@ jobs:
         run: brew style kaeawc/tap
 
       - name: brew audit
-        run: brew audit --strict --online --formula kaeawc/tap/auto-mobile kaeawc/tap/spectra
+        run: brew audit --strict --online --formula kaeawc/tap/auto-mobile kaeawc/tap/spectra kaeawc/tap/simee
 
       - name: brew install + test
         run: |
@@ -54,3 +54,12 @@ jobs:
           brew install --formula kaeawc/tap/spectra
           brew test kaeawc/tap/spectra
           spectra version
+
+      - name: brew install + test (simee)
+        run: |
+          set -euo pipefail
+          brew install --formula kaeawc/tap/simee
+          brew test kaeawc/tap/simee
+          simee --version
+          # emu must keep the release's Hypervisor.framework entitlement after install.
+          codesign -d --entitlements - "$(brew --prefix kaeawc/tap/simee)/libexec/emu" 2>&1 | grep -q com.apple.security.hypervisor
