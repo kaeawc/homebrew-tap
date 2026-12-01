@@ -39,7 +39,8 @@ jobs:
             tag="$(gh release view --repo kaeawc/simee --json tagName -q .tagName)"
           fi
           version="${tag#v}"
-          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/simee.rb)"
+          # The version is the one in the formula's URLs (brew audit refuses a redundant `version`).
+          current="$(sed -n 's#.*/download/v\([^/]*\)/simee-v.*#\1#p' Formula/simee.rb | head -1)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$version" = "$current" ]; then
             echo "Formula already at $version"
@@ -68,7 +69,6 @@ jobs:
           version, mac_arm, linux_arm, linux_x86 = sys.argv[1:]
           path = "Formula/simee.rb"
           s = open(path).read()
-          s = re.sub(r'^  version ".*"$', f'  version "{version}"', s, flags=re.M)
           s = re.sub(r'/download/v[^/]+/simee-v[^-]+-', f'/download/v{version}/simee-v{version}-', s)
           for target, digest in (("aarch64-apple-darwin", mac_arm), ("aarch64-unknown-linux-gnu", linux_arm), ("x86_64-unknown-linux-gnu", linux_x86)):
               s = re.sub(rf'({re.escape(target)}\.tar\.gz"\n\s+sha256 ")[0-9a-f]{{64}}', rf'\g<1>{digest}', s)
