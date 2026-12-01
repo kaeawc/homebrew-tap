@@ -1,0 +1,91 @@
+# Keeps Formula/simee.rb on kaeawc/simee's latest release. It polls simee's releases hourly
+# (or runs on demand), and when a newer version has every archive the formula needs, rewrites the
+# version, URLs and checksums from the release's .sha256 assets and pushes to main with this
+# repository's own token. Formula audit then lints, installs and tests the result.
+name: Update simee
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "simee version to pin (default: the latest release)"
+        required: false
+
+permissions:
+  contents: write
+  # A push with this workflow's token starts no other workflow, so Formula audit is dispatched.
+  actions: write
+
+concurrency:
+  group: update-simee
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "${WANTED:-}" ]; then tag="v${WANTED#v}"; else
+            tag="$(gh release view --repo kaeawc/simee --json tagName -q .tagName)"
+          fi
+          version="${tag#v}"
+          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/simee.rb)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "$current" ]; then
+            echo "Formula already at $version"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rewrite the formula
+        if: steps.release.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          sum() {
+            curl -fsSL "https://github.com/kaeawc/simee/releases/download/v$VERSION/simee-v$VERSION-$1.tar.gz.sha256" | awk '{print $1}'
+          }
+          mac_arm="$(sum aarch64-apple-darwin)"
+          linux_arm="$(sum aarch64-unknown-linux-gnu)"
+          linux_x86="$(sum x86_64-unknown-linux-gnu)"
+          for s in "$mac_arm" "$linux_arm" "$linux_x86"; do
+            [[ "$s" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::v$VERSION is missing an archive checksum"; exit 1; }
+          done
+          python3 - "$VERSION" "$mac_arm" "$linux_arm" "$linux_x86" <<'EOF'
+          import re, sys
+          version, mac_arm, linux_arm, linux_x86 = sys.argv[1:]
+          path = "Formula/simee.rb"
+          s = open(path).read()
+          s = re.sub(r'^  version ".*"$', f'  version "{version}"', s, flags=re.M)
+          s = re.sub(r'/download/v[^/]+/simee-v[^-]+-', f'/download/v{version}/simee-v{version}-', s)
+          for target, digest in (("aarch64-apple-darwin", mac_arm), ("aarch64-unknown-linux-gnu", linux_arm), ("x86_64-unknown-linux-gnu", linux_x86)):
+              s = re.sub(rf'({re.escape(target)}\.tar\.gz"\n\s+sha256 ")[0-9a-f]{{64}}', rf'\g<1>{digest}', s)
+          open(path, "w").write(s)
+          EOF
+          ruby -c Formula/simee.rb
+          git diff --stat
+
+      - name: Push
+        if: steps.release.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "simee $VERSION"
+          git push origin HEAD:main
+          gh workflow run formula-audit.yml --ref main
