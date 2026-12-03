@@ -1,8 +1,8 @@
 class AutoMobile < Formula
   desc "Mobile device interaction automation via MCP"
-  homepage "https://github.com/kaeawc/auto-mobile"
-  url "https://registry.npmjs.org/@kaeawc/auto-mobile/-/auto-mobile-0.0.96.tgz"
-  sha256 "86b1d3b1468a4d22e9485f336b4c606d6863e4524293843264f5db7ff550baa1"
+  homepage "https://github.com/auto-mobile-oss/auto-mobile"
+  url "https://registry.npmjs.org/@kaeawc/auto-mobile/-/auto-mobile-0.0.97.tgz"
+  sha256 "bc842eea53f8c1f0e8c421982640fc31ebcdd28974cb924f33bf50365469fbe2"
   license "Apache-2.0"
 
   # Track new releases from the npm registry's dist-tags. `brew livecheck`
