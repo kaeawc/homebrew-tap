@@ -6,19 +6,19 @@ class Simee < Formula
   # Rewritten by .github/workflows/update-simee.yml when kaeawc/simee publishes a release.
   on_macos do
     on_arm do
-      url "https://github.com/kaeawc/simee/releases/download/v0.3.0/simee-v0.3.0-aarch64-apple-darwin.tar.gz"
-      sha256 "c3a6a7f171e6b28572b0f4debf3f260e3363fa31fb10bc893092cbecf3c1f120"
+      url "https://github.com/kaeawc/simee/releases/download/v0.4.0/simee-v0.4.0-aarch64-apple-darwin.tar.gz"
+      sha256 "f67a1e9ff2087a0e2d6ddca0bd9c2ffa7d6b84948096671b65b322b0a0f5f2d6"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/kaeawc/simee/releases/download/v0.3.0/simee-v0.3.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "6e42e58d04cbcdafbf331dbf88f2ec8e373453ef7285f7c9e10dc414be35162e"
+      url "https://github.com/kaeawc/simee/releases/download/v0.4.0/simee-v0.4.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "4cc2bbeecb3aad31abdf3084b3d3b02ee79f797ab150768eb33b88c210cf3d17"
     end
     on_intel do
-      url "https://github.com/kaeawc/simee/releases/download/v0.3.0/simee-v0.3.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "c46f97834a0db2c23e941bee73f8b7e7d544905459fb4b714337fd76942f557a"
+      url "https://github.com/kaeawc/simee/releases/download/v0.4.0/simee-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "9f901f8a67d9e20269d1ffa2b3d3da7e674738a2e7ea98cef12740265b3fcf34"
     end
   end
 
