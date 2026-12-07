@@ -62,4 +62,4 @@ jobs:
           brew test kaeawc/tap/simee
           simee --version
           # emu must keep the release's Hypervisor.framework entitlement after install.
-          codesign -d --entitlements - "$(brew --prefix kaeawc/tap/simee)/libexec/emu" 2>&1 | grep -q com.apple.security.hypervisor
+          grep -q com.apple.security.hypervisor <<<"$(codesign -d --entitlements - "$(brew --prefix kaeawc/tap/simee)/libexec/emu" 2>&1)"
