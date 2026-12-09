@@ -1,4 +1,4 @@
-# Keeps Formula/simee.rb on kaeawc/simee's latest release. It polls simee's releases hourly
+# Keeps Formula/simee.rb on auto-mobile-oss/simee's latest release. It polls simee's releases hourly
 # (or runs on demand), regenerates the formula's download blocks from the release's .sha256 assets
 # (.github/scripts/simee-formula.py), and pushes to main with this repository's own token when they
 # changed. Every CLI archive is required. Each platform's desktop archive
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${WANTED:-}" ]; then tag="v${WANTED#v}"; else
-            tag="$(gh release view --repo kaeawc/simee --json tagName -q .tagName)"
+            tag="$(gh release view --repo auto-mobile-oss/simee --json tagName -q .tagName)"
           fi
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           # The digest in an asset's .sha256 file, or nothing when the release lacks the asset.
           sum() {
-            { curl -fsSL "https://github.com/kaeawc/simee/releases/download/v$VERSION/$1.sha256" || true; } | awk '{print $1}'
+            { curl -fsSL "https://github.com/auto-mobile-oss/simee/releases/download/v$VERSION/$1.sha256" || true; } | awk '{print $1}'
           }
           args=()
           for target in aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu; do
