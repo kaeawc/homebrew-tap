@@ -7,19 +7,34 @@ class Simee < Formula
   # from auto-mobile-oss/simee's release: edit that script, not these lines.
   on_macos do
     on_arm do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.4.0/simee-v0.4.0-aarch64-apple-darwin.tar.gz"
-      sha256 "f67a1e9ff2087a0e2d6ddca0bd9c2ffa7d6b84948096671b65b322b0a0f5f2d6"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-aarch64-apple-darwin.tar.gz"
+      sha256 "63ca1e9e9538f6540489c62a0c015022eb5c69ff87c76dd1191714ae809c0a81"
+
+      resource "desktop" do
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-aarch64-apple-darwin.tar.gz"
+        sha256 "d1b638516b405432f8fcbe5d4f566fddb1934b7a8e6bfd7e76cf0799ad0737f8"
+      end
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.4.0/simee-v0.4.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "4cc2bbeecb3aad31abdf3084b3d3b02ee79f797ab150768eb33b88c210cf3d17"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "fbd7956f8511be8ebfbe2d3417cdc5428f8a1183140824c5ce8e8f8b8515be0a"
+
+      resource "desktop" do
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-aarch64-unknown-linux-gnu.tar.gz"
+        sha256 "057858b7a2671f3c2c21f3b279c266accc4b7e66fbe8780721f2f911a4a6e7c4"
+      end
     end
     on_intel do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.4.0/simee-v0.4.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "9f901f8a67d9e20269d1ffa2b3d3da7e674738a2e7ea98cef12740265b3fcf34"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "f1c76be85aaa16a2c7fdc5bcff4783bb4672412c2bf265963d6ffa10778eb353"
+
+      resource "desktop" do
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
+        sha256 "fa12d2fc3e443bfb5aa29ccd3606653a1e0c67c0bcea6d0a94561269a92e8d0c"
+      end
     end
   end
 
