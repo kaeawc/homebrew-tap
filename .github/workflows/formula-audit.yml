@@ -1,28 +1,48 @@
 # Lints, audits, installs, and tests each formula on every change so a bad
 # auto-generated formula is caught here in the tap instead of on a user's
 # machine. The auto-mobile formula is regenerated on every upstream release by
-# kaeawc/auto-mobile's release workflow; this gate runs when that push lands.
+# kaeawc/auto-mobile's release workflow; this gate runs when that push lands. For simee it runs
+# before the push: update-simee.yml calls it with the new formula and pushes only if it passes.
 name: Formula audit
 
 on:
   push:
     branches: [main]
-    paths: ["Formula/**", "Casks/**", ".github/workflows/formula-audit.yml"]
+    paths: ["Formula/**", "Casks/**", ".github/scripts/**", ".github/workflows/**"]
   pull_request:
-    paths: ["Formula/**", "Casks/**", ".github/workflows/formula-audit.yml"]
+    paths: ["Formula/**", "Casks/**", ".github/scripts/**", ".github/workflows/**"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      simee-formula:
+        description: "Artifact of this run holding the simee.rb to check in place of the checkout's"
+        type: string
+        required: true
+
+permissions:
+  contents: read
 
 # Latest release re-pushes the formula; only the newest audit matters.
 concurrency:
-  group: formula-audit-${{ github.ref }}
+  group: formula-audit-${{ inputs.simee-formula }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   audit:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - name: Check out tap
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # check-simee-install.sh upgrades from the formula before this one
+
+      - name: Take the new simee formula
+        if: inputs.simee-formula
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.simee-formula }}
+          path: Formula
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@main
@@ -55,11 +75,37 @@ jobs:
           brew test kaeawc/tap/spectra
           spectra version
 
-      - name: brew install + test (simee)
+      # Upgrades from the formula before this one, installs afresh, and compares every installed
+      # file and signature with the release.
+      - name: brew upgrade, install, test and uninstall (simee)
+        run: .github/scripts/check-simee-install.sh
+
+  simee-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Take the new simee formula
+        if: inputs.simee-formula
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.simee-formula }}
+          path: Formula
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Point a tap at this checkout
         run: |
           set -euo pipefail
-          brew install --formula kaeawc/tap/simee
-          brew test kaeawc/tap/simee
-          simee --version
-          # emu must keep the release's Hypervisor.framework entitlement after install.
-          grep -q com.apple.security.hypervisor <<<"$(codesign -d --entitlements - "$(brew --prefix kaeawc/tap/simee)/libexec/emu" 2>&1)"
+          brew tap-new kaeawc/tap --no-git || true
+          tap_dir="$(brew --repository kaeawc/tap)"
+          rm -rf "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+
+      - name: brew upgrade, install, test and uninstall (simee)
+        run: .github/scripts/check-simee-install.sh

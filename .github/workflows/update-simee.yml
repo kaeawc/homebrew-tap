@@ -1,10 +1,10 @@
 # Keeps Formula/simee.rb on auto-mobile-oss/simee's latest release. It polls simee's releases hourly
 # (or runs on demand), regenerates the formula's download blocks from the release's .sha256 assets
-# (.github/scripts/simee-formula.py), and pushes to main with this repository's own token when they
-# changed. Every CLI archive is required. Each platform's desktop archive
+# (.github/scripts/simee-formula.py), and when they changed checks the new formula with Formula audit
+# (a real install on macOS and Linux). Only a formula that passes is pushed to main, with this
+# repository's own token; one that fails stays off main, and the next run tries again. Every CLI archive is required. Each platform's desktop archive
 # (simee-desktop-v<version>-<target>.tar.gz, from 0.5.0) becomes a `resource "desktop"` when the
-# release has it; without it (0.4.x) the formula installs the CLI alone. Formula audit then lints,
-# installs and tests the result.
+# release has it; without it (0.4.x) the formula installs the CLI alone.
 name: Update simee
 
 on:
@@ -17,9 +17,7 @@ on:
         required: false
 
 permissions:
-  contents: write
-  # A push with this workflow's token starts no other workflow, so Formula audit is dispatched.
-  actions: write
+  contents: read
 
 concurrency:
   group: update-simee
@@ -28,6 +26,9 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      changed: ${{ steps.rewrite.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,15 +79,40 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Push
+      - name: Keep the new formula for the check
         if: steps.rewrite.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: simee-formula
+          path: Formula/simee.rb
+          if-no-files-found: error
+
+  check:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    uses: ./.github/workflows/formula-audit.yml
+    with:
+      simee-formula: simee-formula
+
+  push:
+    needs: [update, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The commit the formula was made from: if main has moved on, the push is refused and the next
+      # run starts over from there.
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: simee-formula
+          path: Formula
+      - name: Push
         env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.release.outputs.version }}
+          VERSION: ${{ needs.update.outputs.version }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "simee $VERSION"
           git push origin HEAD:main
-          gh workflow run formula-audit.yml --ref main
