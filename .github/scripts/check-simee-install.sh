@@ -6,6 +6,9 @@
 # this checkout as the tap.
 set -euo pipefail
 
+# The cleanup after an upgrade deletes the archives check-simee.sh compares with.
+export HOMEBREW_NO_INSTALL_CLEANUP=1
+
 cd "$(dirname "$0")/../.."
 name=kaeawc/tap/simee
 formula=Formula/simee.rb
