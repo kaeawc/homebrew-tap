@@ -7,33 +7,33 @@ class Simee < Formula
   # from auto-mobile-oss/simee's release: edit that script, not these lines.
   on_macos do
     on_arm do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-aarch64-apple-darwin.tar.gz"
-      sha256 "63ca1e9e9538f6540489c62a0c015022eb5c69ff87c76dd1191714ae809c0a81"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-v0.6.0-aarch64-apple-darwin.tar.gz"
+      sha256 "042a52e546218f67ddd4cd21ee35f563f556fb167918fa433bf3d745fb4043de"
 
       resource "desktop" do
-        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-aarch64-apple-darwin.tar.gz"
-        sha256 "d1b638516b405432f8fcbe5d4f566fddb1934b7a8e6bfd7e76cf0799ad0737f8"
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-desktop-v0.6.0-aarch64-apple-darwin.tar.gz"
+        sha256 "f18fc0116f5f61b45a95b47986a93c463b5216cb5ad794cb41b197ce54f61b4e"
       end
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "fbd7956f8511be8ebfbe2d3417cdc5428f8a1183140824c5ce8e8f8b8515be0a"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-v0.6.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "3d4479fe5f773454617275153f50c19cabe1aebcfa19ffad823797ffcd4b0ecc"
 
       resource "desktop" do
-        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-aarch64-unknown-linux-gnu.tar.gz"
-        sha256 "057858b7a2671f3c2c21f3b279c266accc4b7e66fbe8780721f2f911a4a6e7c4"
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-desktop-v0.6.0-aarch64-unknown-linux-gnu.tar.gz"
+        sha256 "482e5f3c1d7a8aebc886592fc81092816f011860947d33c2bdb181c00fc06794"
       end
     end
     on_intel do
-      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "f1c76be85aaa16a2c7fdc5bcff4783bb4672412c2bf265963d6ffa10778eb353"
+      url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-v0.6.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "2c97380f8aa445d1f50e0f7adc031819c019a99b39ee9d31e9f7317e870c47b9"
 
       resource "desktop" do
-        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.5.1/simee-desktop-v0.5.1-x86_64-unknown-linux-gnu.tar.gz"
-        sha256 "fa12d2fc3e443bfb5aa29ccd3606653a1e0c67c0bcea6d0a94561269a92e8d0c"
+        url "https://github.com/auto-mobile-oss/simee/releases/download/v0.6.0/simee-desktop-v0.6.0-x86_64-unknown-linux-gnu.tar.gz"
+        sha256 "b35485733070d38b1ef5af3e6de7d9fcad02bfb03db97ab146ae8a2f3aee3ff4"
       end
     end
   end
